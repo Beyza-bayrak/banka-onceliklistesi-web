@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-6">
+          <div class="row">
+            <div class="col-12 bg-dark text-white text-center">
+              Bekleme Listesi (Öncelik Puanına Göre Sıralanmıştır)
+            </div>
+          </div>
+          <br>
+          <div class="row">
+            <div class="col-2 bg-dark text-white justify-content-center">
+              İsim Soyisim
+            </div>
+            <div class="col-10">
+              <input id="nameText" placeholder="İsim ve soyisim giriniz..." type="text" class="form-control">
+            </div>
+          </div>
+          <br>
+          <div class="row">
+            <div class="col-2 bg-dark text-white justify-content-center">
+              Hesap Açma Yılınız
+            </div>
+            <div class="col-10">
+              <input id="yearTxt" placeholder="Hesap açma yılınızı giriniz..." type="number" class="form-control">
+            </div>
+          </div>
+          <br>
+          <div class="row">
+            <div class="col-2 bg-dark text-white justify-content-center">
+              İşlem Tipi
+            </div>
+            <div class="col-10">
+              <select id="typeSlct" class="form-control"> 
+                <option disabled selected value="">
+                  İşlem tipini seçiniz
+                </option>
+                <option value="1">
+                  Fatura Ödeme
+                </option>
+                <option value="2">
+                  Para Çekme
+                </option>
+                <option value="3">
+                  Kredi Talebi
+                </option>
+              </select>
+            </div>
+          </div>
+          <br>
+          <div class="row">
+            <div class="col-2 bg-dark text-white justify-content-center">
+              İşlem Tutarı
+            </div>
+            <div class="col-10">
+              <input id="amountTxt" placeholder="İşlemi tutarını giriniz..." type="number" class="form-control">
+            </div>
+          </div>
+          <br>
+          <div class="row">
+            <div class="col-12">
+              <button onclick="addTable()" class="btn btn-success btn-block" type="button">Giriş Yap</button>
+            </div>
+          </div>
+          <br>
+          <div class="row">
+            <div class="col-12 bg-dark text-white text-center">
+              Öncelik Puanları
+            </div>
+            <div class="col-12">
+              <table class="table">
+                <tr>
+                  <td>Kayıt Yılı</td>
+                  <td>2015'ten önce olanlar: 10 Puan</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td>2015'ten sonra olanlar: 5 Puan</td>
+                </tr>
+                <tr>
+                  <td>İşlem Tipi</td>
+                  <td>Fatura Ödeme: 5 Puan</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td>Para Çekme: 10 Puan</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td>Kredi Talebi: 15 Puan</td>
+                </tr>
+                <tr>
+                  <td>İşlem Tutarı</td>
+                  <td>10.000 TL'den az olanlar: 5 Puan</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td>10.000 TL'den fazla olanlar: 10 Puan</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="col-12 bg-dark text-white text-center">
+            <h3> Yüksek Öncelikli Müşteriler (Toplam Puan 25 ve üstü) </h3>
+          </div>
+          <br>
+          <div class="row">
+            <div class="col-12">
+              <table id="clist1Tbl" class="table table-bordered table-dark">
+                <thead>
+                  <tr>
+                    <th>Sıra</th>
+                    <th>İsim Soyisim</th>
+                    <th>Öncelik Puanı</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <br>
+          <div class="col-12 bg-dark text-white text-center">
+            <h3> Düşük Öncelikli Müşteriler (Toplam Puan 25 altı) </h3>
+          </div>
+          <br>
+          <div class="row">
+            <div class="col-12">
+              <table id="clist2Tbl" class="table table-bordered table-dark">
+                <thead>
+                  <tr>
+                    <th>Sıra</th>
+                    <th>İsim Soyisim</th>
+                    <th>Öncelik Puanı</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Initialize variables
+      let orderTbl1 = 0; // Keeps track of rows in the high-priority table
+      let orderTbl2 = 0; // Keeps track of rows in the low-priority table
+
+      function checkInputsValid() {
+        const nameText = document.getElementById("nameText");
+        const yearTxt = document.getElementById("yearTxt");
+        const typeSlct = document.getElementById("typeSlct");
+        const amountTxt = document.getElementById("amountTxt");
+
+        if (!nameText.value || !yearTxt.value || !typeSlct.value || !amountTxt.value) {
+          alert("Lütfen tüm alanları doldurunuz!");
+          return false;
+        }
+        return true;
+      }
+
+      function calculateTotalPoint() {
+        const yearTxt = document.getElementById("yearTxt");
+        const typeSlct = document.getElementById("typeSlct");
+        const amountTxt = document.getElementById("amountTxt");
+
+        let totalPoint = 0;
+        totalPoint += parseInt(yearTxt.value) < 2015 ? 10 : 5;
+
+        switch (typeSlct.value) {
+          case "1":
+            totalPoint += 5;
+           break;
+          case "2":
+            totalPoint += 10;
+            break;
+          case "3":
+            totalPoint += 15;
+            break;
+        }
+
+        totalPoint += parseInt(amountTxt.value) > 10000 ? 10 : 5;
+
+        return totalPoint;
+      }
+
+      function addTable() {
+        if (!checkInputsValid()) return;
+
+        const nameText = document.getElementById("nameText");
+        const totalPoint = calculateTotalPoint();
+
+        if (totalPoint >= 25) {
+          pushTable("clist1Tbl", ++orderTbl1, nameText.value, totalPoint);
+        } else {
+          pushTable("clist2Tbl", ++orderTbl2, nameText.value, totalPoint);
+        }
+
+        resetInput();
+      }
+
+      function resetInput() {
+        document.getElementById("nameText").value = "";
+        document.getElementById("yearTxt").value = "";
+        document.getElementById("typeSlct").value = "";
+        document.getElementById("amountTxt").value = "";
+      }
+
+      function pushTable(tableId, order, name, point) {
+        const table = document.getElementById(tableId).querySelector("tbody");
+        const newRow = table.insertRow();
+        newRow.insertCell(0).innerText = order;
+        newRow.insertCell(1).innerText = name;
+        newRow.insertCell(2).innerText = point;
+        
+      }
+      
+      //Parameters Info:
+      // clist: table to be added
+      // order: new order number
+      // name: name of the new customer 
+      // point: priority score of the new customer 
+
+      // Function: creates a new row with the new values passed ​​and inserts it into the given table
+     
+    </script>
+  </body>
+</html>
